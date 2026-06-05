@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quiet Connect</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient-grid" aria-hidden="true"></div>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="Summit networking summary">
+        <div class="announcement">Summit memory system</div>
+        <div class="brand">
+          <span class="brand-mark">Q</span>
+          <div>
+            <h1>Quiet Connect</h1>
+            <p>Networking made quiet</p>
+          </div>
+        </div>
+
+        <section class="stats" aria-label="Network stats">
+          <div>
+            <strong id="totalPeople">0</strong>
+            <span>people</span>
+          </div>
+          <div>
+            <strong id="followUps">0</strong>
+            <span>follow-ups</span>
+          </div>
+          <div>
+            <strong id="tagCount">0</strong>
+            <span>places</span>
+          </div>
+        </section>
+
+        <section class="signal-map" aria-label="Network signal map">
+          <svg id="signalLines" class="signal-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="signalNodes" class="signal-nodes" aria-hidden="true"></div>
+        </section>
+
+        <section class="focus-card">
+          <p class="eyebrow">Next nudge</p>
+          <p id="nextNudge">Add your first conversation before the details fade.</p>
+        </section>
+
+        <section class="filters" aria-label="Filters">
+          <label for="searchInput">Search</label>
+          <input id="searchInput" type="search" placeholder="Name, company, topic..." />
+
+          <label for="tagFilter">Where met</label>
+          <select id="tagFilter">
+            <option value="all">All places</option>
+          </select>
+
+          <div class="quick-actions">
+            <button id="exportBtn" type="button">Export CSV</button>
+            <button id="clearFiltersBtn" type="button">Clear</button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="mobile-hero">
+          <p class="eyebrow">Summit mode</p>
+          <h2>Capture context now. Follow up with clarity later.</h2>
+        </header>
+
+        <form id="contactForm" class="entry-panel" autocomplete="off">
+          <div class="panel-scanline" aria-hidden="true"></div>
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Fast capture</p>
+              <h2>Who did you meet?</h2>
+            </div>
+            <button class="ghost-button" id="resetBtn" type="button">New</button>
+          </div>
+
+          <div class="form-grid">
+            <label class="span-2">
+              Name
+              <input id="name" name="name" required placeholder="Maya Chen" />
+            </label>
+            <label>
+              LinkedIn
+              <span class="linked-input">
+                <input id="linkedin" name="linkedin" inputmode="url" placeholder="Scan QR or paste linkedin.com/in/..." />
+                <button id="scanLinkedinBtn" class="scan-button" type="button">Scan QR</button>
+              </span>
+            </label>
+            <label>
+              Company or role
+              <input id="company" name="company" placeholder="Founder, climate data startup" />
+            </label>
+            <label>
+              Where met
+              <input id="placeTag" name="placeTag" required list="placeSuggestions" placeholder="AI booth, lunch table, afterparty" />
+            </label>
+          </div>
+
+          <datalist id="placeSuggestions">
+            <option value="Opening keynote"></option>
+            <option value="Lunch table"></option>
+            <option value="Expo booth"></option>
+            <option value="Workshop"></option>
+            <option value="Afterparty"></option>
+          </datalist>
+
+          <div class="tag-shortcuts" aria-label="Common places">
+            <button type="button" data-place="Opening keynote">Keynote</button>
+            <button type="button" data-place="Lunch table">Lunch</button>
+            <button type="button" data-place="Expo booth">Booth</button>
+            <button type="button" data-place="Workshop">Workshop</button>
+          </div>
+
+          <label class="wide-label">
+            What you spoke about
+            <textarea id="conversation" name="conversation" rows="5" placeholder="Shared problem, useful detail, promise made, personal clue..."></textarea>
+          </label>
+
+          <div class="voice-row">
+            <button id="recordBtn" class="record-button" type="button">
+              <span class="record-dot" aria-hidden="true"></span>
+              <span id="recordLabel">Record note</span>
+            </button>
+            <button id="summarizeBtn" class="ai-button" type="button">AI summarize</button>
+            <span id="speechStatus" role="status">Records audio locally, then transcribes through your local AI server.</span>
+          </div>
+
+          <section id="summaryPanel" class="summary-panel" hidden>
+            <p class="eyebrow">AI memory brief</p>
+            <p id="summaryText"></p>
+            <div id="summaryTopics" class="summary-chips"></div>
+            <div id="summaryDetails" class="summary-details"></div>
+          </section>
+
+          <div class="form-grid">
+            <label>
+              Follow-up idea
+              <input id="followUp" name="followUp" placeholder="Send report, ask for intro, share article..." />
+            </label>
+            <label>
+              Priority
+              <select id="priority" name="priority">
+                <option value="warm">Warm</option>
+                <option value="soon">Follow up soon</option>
+                <option value="later">Later</option>
+              </select>
+            </label>
+          </div>
+
+          <button class="primary-button" type="submit">Save person</button>
+        </form>
+
+        <section id="qrScanner" class="qr-scanner" hidden aria-label="LinkedIn QR scanner">
+          <div class="qr-frame">
+            <video id="qrVideo" autoplay muted playsinline></video>
+            <div class="qr-target" aria-hidden="true"></div>
+          </div>
+          <div class="qr-controls">
+            <p id="qrStatus">Point the camera at a LinkedIn QR code.</p>
+            <button id="closeQrBtn" class="ghost-button" type="button">Close scanner</button>
+          </div>
+        </section>
+
+        <section class="people-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">People bank</p>
+              <h2>People you met</h2>
+            </div>
+            <span id="resultCount">0 shown</span>
+          </div>
+          <div id="peopleList" class="people-list" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+
+    <template id="personTemplate">
+      <article class="person-card">
+        <div class="person-top">
+          <span class="person-avatar"></span>
+          <div>
+            <h3></h3>
+            <p class="meta"></p>
+          </div>
+          <span class="priority-pill"></span>
+        </div>
+        <p class="conversation"></p>
+        <div class="ai-summary"></div>
+        <div class="card-tags"></div>
+        <div class="follow-up"></div>
+        <div class="follow-up-message" hidden></div>
+        <div class="card-actions">
+          <a class="linkedin-link" target="_blank" rel="noreferrer">LinkedIn</a>
+          <button class="copy-btn" type="button">AI follow-up</button>
+          <button class="edit-btn" type="button">Edit</button>
+          <button class="delete-btn" type="button">Delete</button>
+        </div>
+      </article>
+    </template>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="node_modules/@zxing/browser/umd/zxing-browser.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
